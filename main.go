@@ -15,7 +15,7 @@ func main() {
 	mux.HandleFunc("GET /shorten/{code}", redirectHandler)
 
 	port := ":3030"
-	fmt.Println("Server running on" + port)
+	fmt.Println("Server running on " + port)
 	if err := http.ListenAndServe(port, logger(timer(mux))); err != nil {
 		fmt.Printf("Error starting server: %v\n", err)
 	}
@@ -42,11 +42,13 @@ type URLRequest struct {
 
 func shortenHandler(w http.ResponseWriter, r *http.Request) {
 	var url URLRequest
-	if err := json.NewDecoder(r.Body).Decode(&url); err != nil {
+	err := json.NewDecoder(r.Body).Decode(&url)
+	defer r.Body.Close()
+
+	if err != nil {
 		http.Error(w, "Failed to parse request body", http.StatusBadRequest)
 		return
 	}
-	defer r.Body.Close()
 
 	if url.URL == "" {
 		http.Error(w, "URL is required", http.StatusBadRequest)
